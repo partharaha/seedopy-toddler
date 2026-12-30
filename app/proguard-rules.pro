@@ -1,0 +1,1 @@
+# TinySprout proguard rules
