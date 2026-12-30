@@ -1,0 +1,13 @@
+{
+	"appId": "com.tinysprout.toddlerlearn",
+	"appName": "TinySprout",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"backgroundColor": "#FAF7F2",
+		"allowMixedContent": false,
+		"captureInput": true
+	}
+}
