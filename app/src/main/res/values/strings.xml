@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">TinySprout</string>
-    <string name="footer_tagline">TinySprout · Calm early learning with zero ads</string>
+    <string name="app_name">Seedopy - For Toddlers</string>
+    <string name="footer_tagline">Seedopy - For Toddlers · Calm learning with zero ads</string>
     <string name="no_ads_calm_play">No ads · Calm play</string>
     <string name="time_left_format">%1$s left</string>
     <string name="home_back">Home</string>
     <string name="mute_sound">Mute sound</string>
     <string name="turn_sound_on">Turn sound on</string>
     <string name="hello_explorer">Hello, little explorer!</string>
-    <string name="hello_child">Hello, %1$s!</string>
+    <string name="hello_child">Hello! %1$s</string>
     <string name="home_subtitle">Tap a picture book world to listen, count, and play.</string>
     <string name="mode_18_24">18–24 mo mode · Zero ads</string>
     <string name="mode_24_36">2–3 yrs mode · Zero ads</string>
@@ -26,16 +26,10 @@
     <string name="world_peekaboo_title">Peekaboo Friends</string>
     <string name="world_peekaboo_subtitle">Tap to lift &amp; smile</string>
 
-    <string name="intro_welcome">Welcome to TinySprout</string>
-    <string name="intro_body">A calm, ad-free picture book world where little ones explore letters, numbers, first words, and play.</string>
     <string name="intro_skip">Skip</string>
-    <string name="intro_badge_letters">Letters</string>
-    <string name="intro_badge_numbers">1–10</string>
-    <string name="intro_badge_shapes">Shapes</string>
-    <string name="intro_badge_peekaboo">Peekaboo</string>
 
     <string name="age_check_title">Is your toddler aged 2–3?</string>
-    <string name="age_check_body">TinySprout is crafted especially for toddlers aged 2 to 3 years.</string>
+    <string name="age_check_body">Seedopy is crafted especially for toddlers aged 2 to 3 years.</string>
     <string name="age_check_yes">Yes</string>
     <string name="age_check_no">No</string>
 
@@ -46,7 +40,7 @@
 
     <string name="wind_down_title">All done for now!</string>
     <string name="wind_down_title_child">All done, %1$s!</string>
-    <string name="wind_down_body">TinySprout is taking a little nap. Time for a stretch, a hug, or a storybook together.</string>
+    <string name="wind_down_body">Seedopy is taking a little nap. Time for a stretch, a hug, or a storybook together.</string>
     <string name="play_again">Play Again</string>
 
     <string name="say_it">Say it</string>
@@ -54,25 +48,64 @@
     <string name="say_again">Say Again</string>
     <string name="hear_question">Hear Question</string>
     <string name="next_label">Next</string>
-    <string name="start_over">Start Over</string>
     <string name="hide_all">Hide All</string>
     <string name="wooden_beads">Wooden Beads</string>
     <string name="apples">Apples</string>
     <string name="tap_bead_to_flip">Tap a bead to flip</string>
     <string name="tap_apple_to_flip">Tap an apple to flip</string>
     <string name="tap_to_count_format">Tap to Count (%1$d)</string>
-    <string name="flip_all_back">Flip All Back</string>
     <string name="hooray_suffix">%1$s — Hooray!</string>
-    <string name="letters_explored_format">%1$d of 26 letters explored</string>
     <string name="colors_tab">Colors</string>
     <string name="shapes_tab">Shapes</string>
     <string name="peekaboo_initial">Tap a cozy spot to play peekaboo!</string>
     <string name="peekaboo_hidden_all">Everyone is hiding again! Tap to find them.</string>
-    <string name="peekaboo_bye_format">Bye-bye, %1$s!</string>
     <string name="match_mode_18_24">2-choice mode · 18–24 mo</string>
     <string name="match_mode_24_36">3-choice mode · 2–3 yrs</string>
-    <string name="match_found_format">Yay! You found %1$s!</string>
     <string name="previous_letter">Previous letter</string>
     <string name="next_letter">Next letter</string>
-    <string name="icon_desc">TinySprout icon</string>
+    <string name="previous_word">Previous word</string>
+    <string name="next_word">Next word</string>
+    <string name="close_card">Close</string>
+    <string name="icon_desc">Seedopy mascot</string>
+    <string name="intro_video_desc">Seedopy welcome animation</string>
+    <string name="clapping_hands_desc">Clapping hands celebration</string>
+    <string name="alphabet_prompt_title">Tap a letter</string>
+    <string name="alphabet_prompt_subtitle">Pick any tile below to hear its sound</string>
+    <string name="words_prompt_title">Tap a picture</string>
+    <string name="words_prompt_subtitle">Pick any card below to hear the word</string>
+    <string name="colors_prompt_title">Tap a color</string>
+    <string name="shapes_prompt_title">Tap a shape</string>
+    <string name="colors_shapes_prompt_subtitle">Pick any block below to hear its name</string>
+    <string name="name_entry_title">What is your toddler\'s name?</string>
+    <string name="name_entry_placeholder">Enter toddler\'s name</string>
+    <string name="name_entry_continue">Continue</string>
+    <string name="greeting_message">We hope you have fun and enjoy Seedopy. Let us learn something new today.</string>
+    <string name="greeting_voiceover_format">Hello %1$s. We hope you have fun and enjoy Seedopy. Let us learn something new today.</string>
+    <string name="greeting_lets_play">Let\'s Play!</string>
+    <string name="greeting_replay">Say Hello Again</string>
+    <string name="cards_tab">CARDS</string>
+    <string name="tap_to_flip">Tap to flip</string>
+    <string name="tap_to_flip_back">Tap to flip back</string>
+    <string name="previous_number">Previous number</string>
+    <string name="next_number">Next number</string>
+    <string name="card_position_format">%1$d / %2$d</string>
+    <string name="replay_sound">Replay sound</string>
+    <string name="card_exit_cards">Back to grid</string>
+
+    <string name="consent_title">Parent / Guardian Consent</string>
+    <string name="consent_subtitle">Before your child explores Seedopy, please sign in as a parent and confirm these two essentials:</string>
+    <string name="consent_standards_badge">COPPA · GDPR-K · WHO/AAP Safe Play</string>
+    <string name="consent_sign_in_label">Parent Account Verification</string>
+    <string name="consent_sign_in_google">Sign in with Google</string>
+    <string name="consent_signed_in_as">Signed in as %1$s</string>
+    <string name="consent_change_account">Change</string>
+    <string name="consent_check_guardian">I am the parent or legal guardian (18+) giving permission for my child to use Seedopy.</string>
+    <string name="consent_check_supervision">I will actively supervise play and follow healthy screen-time limits for ages 2–3 (short, co-viewed sessions per WHO/AAP guidance).</string>
+    <string name="consent_agree_button">I Agree &amp; Continue</string>
+    <string name="consent_disagree_exit_button">Disagree &amp; Exit</string>
+    <string name="consent_error_sign_in_first">Please sign in with your Google account to verify parental consent.</string>
+    <string name="consent_error_missing_email">Google account email could not be verified. Please choose another account.</string>
+    <string name="consent_error_save_failed">Could not send consent notification right now. Please check your connection and try again.</string>
+    <string name="consent_submitting">Confirming consent…</string>
+    <string name="consent_shield_desc">Parental consent shield</string>
 </resources>

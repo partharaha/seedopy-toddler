@@ -10,8 +10,8 @@ import com.tinysprout.toddlerlearn.model.VoiceStyle
 import com.tinysprout.toddlerlearn.model.WorldId
 
 /**
- * Strictly device-local offline persistence for TinySprout.
- * Zero analytics, zero cloud sync, zero personal data collected.
+ * Device-local persistence for Seedopy settings, progress, and parental consent flag.
+ * Zero analytics, zero ads, zero child tracking.
  */
 class LocalStorage(context: Context) {
     private val prefs: SharedPreferences =
@@ -65,7 +65,6 @@ class LocalStorage(context: Context) {
             highestCount = prefs.getInt(KEY_HIGHEST_COUNT, 0),
             matchesCompleted = prefs.getInt(KEY_MATCHES_COMPLETED, 0),
             peekaboosFound = prefs.getInt(KEY_PEEKABOOS_FOUND, 0),
-            lastPlayedAt = prefs.getString(KEY_LAST_PLAYED, null),
         )
     }
 
@@ -82,7 +81,23 @@ class LocalStorage(context: Context) {
             .putInt(KEY_HIGHEST_COUNT, progress.highestCount)
             .putInt(KEY_MATCHES_COMPLETED, progress.matchesCompleted)
             .putInt(KEY_PEEKABOOS_FOUND, progress.peekaboosFound)
-            .putString(KEY_LAST_PLAYED, progress.lastPlayedAt)
+            .apply()
+    }
+
+    fun hasParentalConsent(): Boolean =
+        prefs.getBoolean(KEY_PARENTAL_CONSENT_ACCEPTED, false)
+
+    fun saveParentalConsent(
+        accepted: Boolean,
+        version: String,
+        accountId: String,
+        emailStatus: String,
+    ) {
+        prefs.edit()
+            .putBoolean(KEY_PARENTAL_CONSENT_ACCEPTED, accepted)
+            .putString(KEY_PARENTAL_CONSENT_VERSION, version)
+            .putString(KEY_PARENTAL_CONSENT_UID, accountId)
+            .putString(KEY_PARENTAL_CONSENT_EMAIL_STATUS, emailStatus)
             .apply()
     }
 
@@ -108,6 +123,9 @@ class LocalStorage(context: Context) {
         private const val KEY_HIGHEST_COUNT = "highest_count"
         private const val KEY_MATCHES_COMPLETED = "matches_completed"
         private const val KEY_PEEKABOOS_FOUND = "peekaboos_found"
-        private const val KEY_LAST_PLAYED = "last_played_at"
+        private const val KEY_PARENTAL_CONSENT_ACCEPTED = "parental_consent_accepted"
+        private const val KEY_PARENTAL_CONSENT_VERSION = "parental_consent_version"
+        private const val KEY_PARENTAL_CONSENT_UID = "parental_consent_uid"
+        private const val KEY_PARENTAL_CONSENT_EMAIL_STATUS = "parental_consent_email_status"
     }
 }

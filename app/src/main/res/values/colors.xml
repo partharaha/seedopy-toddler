@@ -1,6 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="cream_bg">#FAF7F2</color>
-    <color name="sage_primary">#3F6E5B</color>
-    <color name="charcoal_ink">#292524</color>
+    <color name="intro_video_bg">#F8F3E7</color>
 </resources>

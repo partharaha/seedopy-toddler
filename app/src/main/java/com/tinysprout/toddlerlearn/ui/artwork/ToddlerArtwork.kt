@@ -396,35 +396,57 @@ fun ShapeGraphic(shapeType: ShapeKind, color: Color, modifier: Modifier = Modifi
 fun PeekabooCoverArt(type: CoverType, color: Color, modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
         withViewBox(120f, 120f) {
+            val shadow = Color(0xFF292524).copy(alpha = 0.09f)
             when (type) {
                 CoverType.BARN -> {
+                    drawOval(shadow, Offset(18f, 94f), Size(84f, 12f))
                     val roof = Path().apply { moveTo(16f, 56f); lineTo(60f, 22f); lineTo(104f, 56f); lineTo(104f, 98f); lineTo(16f, 98f); close() }
                     drawPath(roof, color)
+                    val roofTrim = Path().apply { moveTo(12f, 58f); lineTo(60f, 20f); lineTo(108f, 58f) }
+                    drawPath(roofTrim, Color(0xFFF6EDE4), style = Stroke(5f, cap = StrokeCap.Round, join = StrokeJoin.Round))
                     drawRect(Color(0xFFA9553E), Offset(36f, 58f), Size(48f, 40f))
                     drawLine(Color(0xFFF6EDE4), Offset(36f, 58f), Offset(84f, 98f), 3.5f, StrokeCap.Round)
                     drawLine(Color(0xFFF6EDE4), Offset(84f, 58f), Offset(36f, 98f), 3.5f, StrokeCap.Round)
-                    drawCircle(Color(0xFFF6EDE4), 3f, Offset(74f, 78f))
+                    drawCircle(Color(0xFFF4D37C), 3.5f, Offset(74f, 78f))
+                    drawRoundRect(Color(0xFFF6EDE4), Offset(52f, 36f), Size(16f, 13f), CornerRadius(3f, 3f))
                 }
                 CoverType.BUSH -> {
+                    drawOval(shadow, Offset(18f, 91f), Size(84f, 12f))
                     drawCircle(color, 24f, Offset(38f, 72f))
                     drawCircle(color, 24f, Offset(82f, 72f))
                     drawCircle(Color(0xFF5D8F70), 28f, Offset(60f, 54f))
-                    drawCircle(Color(0xFFF2C862), 4f, Offset(48f, 68f))
-                    drawCircle(Color(0xFFE3979C), 4f, Offset(74f, 60f))
+                    drawCircle(Color(0xFF72A383), 16f, Offset(54f, 46f))
+                    drawCircle(Color(0xFFF2C862), 4.5f, Offset(48f, 68f))
+                    drawCircle(Color(0xFFE3979C), 4.5f, Offset(74f, 60f))
+                    drawCircle(Color(0xFFEFF5E9), 3.5f, Offset(64f, 41f))
                 }
                 CoverType.CLOUD -> {
-                    drawCircle(Color.White, 20f, Offset(42f, 66f))
-                    drawCircle(Color.White, 20f, Offset(78f, 66f))
-                    drawCircle(Color.White, 24f, Offset(60f, 52f))
-                    drawRoundRect(Color.White, Offset(34f, 62f), Size(52f, 24f), CornerRadius(12f, 12f))
-                    drawLine(color.copy(alpha = 0.25f), Offset(32f, 82f), Offset(88f, 82f), 2.5f, StrokeCap.Round)
+                    drawOval(shadow, Offset(26f, 89f), Size(68f, 10f))
+                    // Base shadow puffs using the spot's sky-blue color for clear contrast on the cream card
+                    drawCircle(color, 21f, Offset(40f, 68f))
+                    drawCircle(color, 21f, Offset(80f, 68f))
+                    drawCircle(color, 25f, Offset(60f, 52f))
+                    drawRoundRect(color, Offset(32f, 64f), Size(56f, 25f), CornerRadius(12.5f, 12.5f))
+                    // Soft sunlit upper puff and cozy highlight line for storybook depth
+                    drawCircle(Color(0xFF8EB2C7), 18f, Offset(58f, 50f))
+                    drawCircle(Color(0xFF8EB2C7), 14f, Offset(41f, 65f))
+                    drawCircle(Color(0xFFA9C7D8), 10f, Offset(53f, 44f))
+                    drawLine(Color(0xFFEAF3F8), Offset(34f, 80f), Offset(86f, 80f), 3.5f, StrokeCap.Round)
                 }
                 CoverType.BOX -> {
+                    drawOval(shadow, Offset(20f, 92f), Size(80f, 11f))
                     drawRoundRect(color, Offset(24f, 46f), Size(72f, 50f), CornerRadius(8f, 8f))
                     drawRoundRect(Color(0xFFC9964D), Offset(18f, 34f), Size(84f, 16f), CornerRadius(6f, 6f))
-                    drawRect(Color(0xFFF4E4C8).copy(alpha = 0.85f), Offset(53f, 34f), Size(14f, 62f))
+                    drawRect(Color(0xFFF4E4C8).copy(alpha = 0.88f), Offset(53f, 34f), Size(14f, 62f))
+                    // Cute bow loops on top of the toy box lid
+                    val bowL = Path().apply { moveTo(60f, 34f); cubicTo(44f, 18f, 36f, 30f, 50f, 34f); close() }
+                    val bowR = Path().apply { moveTo(60f, 34f); cubicTo(76f, 18f, 84f, 30f, 70f, 34f); close() }
+                    drawPath(bowL, Color(0xFFD98B7A))
+                    drawPath(bowR, Color(0xFFD98B7A))
+                    drawCircle(Color(0xFFC46B5A), 5f, Offset(60f, 33f))
                 }
                 CoverType.LEAF -> {
+                    drawOval(shadow, Offset(22f, 90f), Size(68f, 10f))
                     val leaf = Path().apply {
                         moveTo(22f, 92f)
                         cubicTo(22f, 46f, 56f, 22f, 98f, 22f)
@@ -432,12 +454,28 @@ fun PeekabooCoverArt(type: CoverType, color: Color, modifier: Modifier = Modifie
                         close()
                     }
                     drawPath(leaf, color)
+                    val highlight = Path().apply {
+                        moveTo(30f, 82f)
+                        cubicTo(34f, 52f, 56f, 34f, 86f, 30f)
+                        cubicTo(68f, 48f, 48f, 68f, 30f, 82f)
+                        close()
+                    }
+                    drawPath(highlight, Color(0xFF79A889).copy(alpha = 0.5f))
                     drawLine(Color(0xFFD8E5D7), Offset(22f, 92f), Offset(82f, 36f), 4f, StrokeCap.Round)
+                    drawLine(Color(0xFFD8E5D7), Offset(48f, 68f), Offset(44f, 50f), 2.5f, StrokeCap.Round)
+                    drawLine(Color(0xFFD8E5D7), Offset(56f, 60f), Offset(72f, 60f), 2.5f, StrokeCap.Round)
                 }
                 CoverType.SHELL -> {
+                    drawOval(shadow, Offset(20f, 87f), Size(80f, 11f))
                     drawRoundRect(color, Offset(20f, 34f), Size(80f, 56f), CornerRadius(22f, 22f))
+                    drawRoundRect(Color(0xFFA08EB2), Offset(28f, 40f), Size(64f, 22f), CornerRadius(14f, 14f))
                     val arc = Path().apply { moveTo(36f, 62f); cubicTo(50f, 72f, 70f, 72f, 84f, 62f) }
                     drawPath(arc, Color(0xFFEFEAF5), style = Stroke(3.5f, cap = StrokeCap.Round))
+                    // Cozy corner tassels
+                    drawCircle(Color(0xFFEFEAF5), 4.5f, Offset(22f, 38f))
+                    drawCircle(Color(0xFFEFEAF5), 4.5f, Offset(98f, 38f))
+                    drawCircle(Color(0xFFEFEAF5), 4.5f, Offset(22f, 86f))
+                    drawCircle(Color(0xFFEFEAF5), 4.5f, Offset(98f, 86f))
                 }
             }
         }
@@ -447,29 +485,44 @@ fun PeekabooCoverArt(type: CoverType, color: Color, modifier: Modifier = Modifie
 @Composable
 fun MatchWorldGraphic(modifier: Modifier = Modifier) {
     Canvas(modifier = modifier) {
-        drawRect(Color(0xFFF4EFE6))
+        drawRect(
+            brush = androidx.compose.ui.graphics.Brush.linearGradient(
+                colors = listOf(Color(0xFFF6EFE2), Color(0xFFEEE8F0)),
+            ),
+        )
         withViewBox(320f, 240f) {
-            translate(48f, 36f) {
-                rotate(-6f, pivot = Offset.Zero) {
+            drawCircle(Color(0xFFF0C75E).copy(alpha = 0.25f), 26f, Offset(46f, 44f))
+            drawCircle(Color(0xFF5C8A6D).copy(alpha = 0.16f), 34f, Offset(286f, 198f))
+
+            translate(48f, 38f) {
+                rotate(-7f, pivot = Offset.Zero) {
+                    drawRoundRect(Color(0xFF292524).copy(alpha = 0.08f), Offset(4f, 8f), Size(108f, 136f), CornerRadius(20f, 20f))
                     drawRoundRect(Color(0xFFFFFDF9), Offset.Zero, Size(108f, 136f), CornerRadius(20f, 20f))
                     drawRoundRect(Color(0xFFE4DDD2), Offset.Zero, Size(108f, 136f), CornerRadius(20f, 20f), style = Stroke(3f))
-                    drawCircle(Color(0xFFF0C75E), 24f, Offset(54f, 56f))
+                    drawCircle(Color(0xFFF0C75E), 25f, Offset(54f, 56f))
+                    drawCircle(Color(0xFFFBE29A), 12f, Offset(47f, 49f))
                     drawRoundRect(Color(0xFFE8DFD2), Offset(28f, 96f), Size(52f, 12f), CornerRadius(6f, 6f))
                 }
             }
-            translate(158f, 52f) {
+            translate(160f, 50f) {
                 rotate(7f, pivot = Offset.Zero) {
+                    drawRoundRect(Color(0xFF292524).copy(alpha = 0.08f), Offset(4f, 8f), Size(108f, 136f), CornerRadius(20f, 20f))
                     drawRoundRect(Color(0xFFFFFDF9), Offset.Zero, Size(108f, 136f), CornerRadius(20f, 20f))
                     drawRoundRect(Color(0xFFD9E4DC), Offset.Zero, Size(108f, 136f), CornerRadius(20f, 20f), style = Stroke(3f))
-                    val tri = Path().apply { moveTo(54f, 36f); lineTo(78f, 76f); lineTo(30f, 76f); close() }
+                    val tri = Path().apply { moveTo(54f, 34f); lineTo(79f, 76f); lineTo(29f, 76f); close() }
                     drawPath(tri, Color(0xFF5C8A6D))
                     drawPath(tri, Color(0xFF5C8A6D), style = Stroke(8f, join = StrokeJoin.Round))
                     drawRoundRect(Color(0xFFDCE6DF), Offset(28f, 96f), Size(52f, 12f), CornerRadius(6f, 6f))
                 }
             }
-            drawCircle(Color(0xFFD98B7A).copy(alpha = 0.7f), 10f, Offset(268f, 40f))
-            drawCircle(Color(0xFF9BB1BD).copy(alpha = 0.55f), 14f, Offset(42f, 198f))
-            drawCircle(Color(0xFFE5B14A).copy(alpha = 0.8f), 7f, Offset(152f, 206f))
+            drawCircle(Color(0xFFD98B7A).copy(alpha = 0.78f), 10f, Offset(268f, 40f))
+            drawCircle(Color(0xFF9BB1BD).copy(alpha = 0.58f), 14f, Offset(42f, 198f))
+            drawCircle(Color(0xFFE5B14A).copy(alpha = 0.85f), 7f, Offset(152f, 206f))
+            val star = Path().apply {
+                moveTo(160f, 18f); lineTo(164f, 30f); lineTo(176f, 34f); lineTo(164f, 38f)
+                lineTo(160f, 50f); lineTo(156f, 38f); lineTo(144f, 34f); lineTo(156f, 30f); close()
+            }
+            drawPath(star, Color(0xFFD49A3A))
         }
     }
 }

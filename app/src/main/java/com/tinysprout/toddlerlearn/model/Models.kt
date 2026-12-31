@@ -28,7 +28,10 @@ enum class WorldId {
 
 enum class LandingPhase {
     INTRO,
+    PARENTAL_CONSENT,
     AGE_CHECK,
+    NAME_ENTRY,
+    GREETING,
     UNDER_DEVELOPMENT,
     HOME,
 }
@@ -112,6 +115,7 @@ data class WordCard(
     val category: WordCategory,
     val label: LocalizedLabel,
     val soundCue: LocalizedLabel,
+    val speechLine: LocalizedLabel,
     val phrase: LocalizedLabel,
     val bgTint: Color,
     val accentColor: Color,
@@ -174,7 +178,6 @@ data class ProgressLog(
     val highestCount: Int = 0,
     val matchesCompleted: Int = 0,
     val peekaboosFound: Int = 0,
-    val lastPlayedAt: String? = null,
 )
 
 data class TokenPoint(val x: Float, val y: Float)

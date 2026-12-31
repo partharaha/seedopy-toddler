@@ -9,10 +9,8 @@ import com.tinysprout.toddlerlearn.model.TokenPoint
 import com.tinysprout.toddlerlearn.model.WordCard
 import kotlin.math.abs
 
-const val LANDING_INTRO_DURATION_MS = 5000L
-
 fun resolveAgeCheckDestination(isToddlerTwoToThree: Boolean): LandingPhase =
-    if (isToddlerTwoToThree) LandingPhase.HOME else LandingPhase.UNDER_DEVELOPMENT
+    if (isToddlerTwoToThree) LandingPhase.NAME_ENTRY else LandingPhase.UNDER_DEVELOPMENT
 
 fun getMatchChoiceCount(ageMode: AgeMode): Int =
     if (ageMode == AgeMode.MONTHS_18_24) 2 else 3
@@ -104,14 +102,9 @@ fun getTokenLayout(count: Int): TokenLayout =
 
 fun buildTapMatchPrompts(targetName: String, soundCue: String? = null): TapMatchPrompts {
     val cleanName = targetName.trim()
-    val cleanCue = soundCue?.trim().orEmpty()
     return TapMatchPrompts(
         question = "Where is the $cleanName?",
-        nudge = "Let's look for the $cleanName.",
-        celebration = if (cleanCue.isNotEmpty()) {
-            "Yay! You found the $cleanName! $cleanCue"
-        } else {
-            "Yay! You found the $cleanName!"
-        },
+        nudge = "Oh No! That is not correct. Let's continue looking for $cleanName.",
+        celebration = "Yay! You found the $cleanName!",
     )
 }

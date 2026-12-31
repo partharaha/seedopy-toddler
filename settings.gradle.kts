@@ -20,5 +20,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "TinySprout"
+rootProject.name = "Seedopy - For Toddlers"
 include(":app")

@@ -3,7 +3,12 @@ package com.tinysprout.toddlerlearn.ui
 import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.google.firebase.auth.FirebaseAuth
+import com.tinysprout.toddlerlearn.R
 import com.tinysprout.toddlerlearn.audio.ToddlerSoundEngine
+import com.tinysprout.toddlerlearn.data.CURRENT_CONSENT_VERSION
+import com.tinysprout.toddlerlearn.data.ConsentEmailClient
+import com.tinysprout.toddlerlearn.data.ConsentEmailStatus
 import com.tinysprout.toddlerlearn.data.LocalStorage
 import com.tinysprout.toddlerlearn.model.AppSettings
 import com.tinysprout.toddlerlearn.model.LandingPhase
@@ -22,13 +27,11 @@ data class TinySproutUiState(
     val progress: ProgressLog = ProgressLog(),
     val landingPhase: LandingPhase = LandingPhase.INTRO,
     val activeWorld: WorldId = WorldId.HOME,
-    val remainingSeconds: Int? = null,
-) {
-    val isWoundDown: Boolean
-        get() = landingPhase == LandingPhase.HOME &&
-            settings.sessionLimitMinutes > 0 &&
-            remainingSeconds == 0
-}
+    val isWoundDown: Boolean = false,
+    val introPlayId: Int = 0,
+    val isSubmittingConsent: Boolean = false,
+    val consentError: String? = null,
+)
 
 class TinySproutViewModel(application: Application) : AndroidViewModel(application) {
     private val storage = LocalStorage(application)
@@ -37,17 +40,18 @@ class TinySproutViewModel(application: Application) : AndroidViewModel(applicati
     private val initialSettings = storage.loadSettings()
     private val initialProgress = storage.loadProgress()
 
+    private val _remainingSeconds = MutableStateFlow<Int?>(
+        if (initialSettings.sessionLimitMinutes > 0) initialSettings.sessionLimitMinutes * 60 else null,
+    )
+    val remainingSeconds: StateFlow<Int?> = _remainingSeconds.asStateFlow()
+
     private val _uiState = MutableStateFlow(
         TinySproutUiState(
             settings = initialSettings,
             progress = initialProgress,
             landingPhase = LandingPhase.INTRO,
             activeWorld = WorldId.HOME,
-            remainingSeconds = if (initialSettings.sessionLimitMinutes > 0) {
-                initialSettings.sessionLimitMinutes * 60
-            } else {
-                null
-            },
+            isWoundDown = false,
         ),
     )
     val uiState: StateFlow<TinySproutUiState> = _uiState.asStateFlow()
@@ -62,11 +66,14 @@ class TinySproutViewModel(application: Application) : AndroidViewModel(applicati
                 delay(1000L)
                 val current = _uiState.value
                 if (current.settings.sessionLimitMinutes > 0 &&
-                    current.landingPhase == LandingPhase.HOME
+                    current.landingPhase == LandingPhase.HOME &&
+                    !current.isWoundDown
                 ) {
-                    _uiState.update { state ->
-                        val prev = state.remainingSeconds ?: (state.settings.sessionLimitMinutes * 60)
-                        state.copy(remainingSeconds = (prev - 1).coerceAtLeast(0))
+                    val prev = _remainingSeconds.value ?: (current.settings.sessionLimitMinutes * 60)
+                    val next = (prev - 1).coerceAtLeast(0)
+                    _remainingSeconds.value = next
+                    if (next == 0) {
+                        _uiState.update { it.copy(isWoundDown = true) }
                     }
                 }
             }
@@ -74,7 +81,81 @@ class TinySproutViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun onIntroComplete() {
-        _uiState.update { it.copy(landingPhase = LandingPhase.AGE_CHECK) }
+        soundEngine.warmUpTts()
+        val nextPhase = if (storage.hasParentalConsent()) {
+            LandingPhase.AGE_CHECK
+        } else {
+            LandingPhase.PARENTAL_CONSENT
+        }
+        _uiState.update { it.copy(landingPhase = nextPhase, consentError = null) }
+    }
+
+    fun clearConsentError() {
+        _uiState.update { it.copy(consentError = null) }
+    }
+
+    fun submitParentalConsent(
+        guardianConfirmed: Boolean,
+        supervisionConfirmed: Boolean,
+    ) {
+        if (_uiState.value.isSubmittingConsent) return
+        val app = getApplication<Application>()
+        if (!guardianConfirmed || !supervisionConfirmed) {
+            return
+        }
+        val user = FirebaseAuth.getInstance().currentUser
+        if (user == null) {
+            _uiState.update { it.copy(consentError = app.getString(R.string.consent_error_sign_in_first)) }
+            return
+        }
+        val email = user.email?.trim().orEmpty()
+        if (email.isBlank()) {
+            _uiState.update { it.copy(consentError = app.getString(R.string.consent_error_missing_email)) }
+            return
+        }
+        val uid = user.uid
+        viewModelScope.launch {
+            _uiState.update { it.copy(isSubmittingConsent = true, consentError = null) }
+            val emailStatus: ConsentEmailStatus = ConsentEmailClient.sendConsentNotification(
+                accountId = uid,
+                parentEmail = email,
+                consentVersion = CURRENT_CONSENT_VERSION,
+            )
+            if (emailStatus == ConsentEmailStatus.FAILED) {
+                _uiState.update {
+                    it.copy(
+                        isSubmittingConsent = false,
+                        consentError = app.getString(R.string.consent_error_save_failed),
+                    )
+                }
+                return@launch
+            }
+            storage.saveParentalConsent(
+                accepted = true,
+                version = CURRENT_CONSENT_VERSION,
+                accountId = uid,
+                emailStatus = emailStatus.name,
+            )
+            _uiState.update {
+                it.copy(
+                    isSubmittingConsent = false,
+                    consentError = null,
+                    landingPhase = LandingPhase.AGE_CHECK,
+                )
+            }
+        }
+    }
+
+    fun replayIntro() {
+        if (_uiState.value.landingPhase == LandingPhase.PARENTAL_CONSENT) return
+        soundEngine.stopSpeech()
+        _uiState.update {
+            it.copy(
+                landingPhase = LandingPhase.INTRO,
+                activeWorld = WorldId.HOME,
+                introPlayId = it.introPlayId + 1,
+            )
+        }
     }
 
     fun onSelectAgeResponse(isToddlerTwoToThree: Boolean) {
@@ -84,7 +165,36 @@ class TinySproutViewModel(application: Application) : AndroidViewModel(applicati
     }
 
     fun onReturnToAgeCheck() {
+        soundEngine.stopSpeech()
         _uiState.update { it.copy(landingPhase = LandingPhase.AGE_CHECK) }
+    }
+
+    fun onSubmitChildName(rawName: String) {
+        val cleanName = rawName.trim().take(24)
+        if (cleanName.isEmpty()) return
+        val updatedSettings = _uiState.value.settings.copy(childName = cleanName)
+        storage.saveSettings(updatedSettings)
+        _uiState.update {
+            it.copy(
+                settings = updatedSettings,
+                landingPhase = LandingPhase.GREETING,
+            )
+        }
+    }
+
+    fun onReturnToNameEntry() {
+        soundEngine.stopSpeech()
+        _uiState.update { it.copy(landingPhase = LandingPhase.NAME_ENTRY) }
+    }
+
+    fun onFinishGreeting() {
+        soundEngine.stopSpeech()
+        _uiState.update {
+            it.copy(
+                landingPhase = LandingPhase.HOME,
+                activeWorld = WorldId.HOME,
+            )
+        }
     }
 
     fun openWorld(worldId: WorldId) {
@@ -112,14 +222,12 @@ class TinySproutViewModel(application: Application) : AndroidViewModel(applicati
 
     fun resetTimerAndReturnHome() {
         soundEngine.stopSpeech()
+        val limit = _uiState.value.settings.sessionLimitMinutes
+        _remainingSeconds.value = if (limit > 0) limit * 60 else null
         _uiState.update { state ->
             state.copy(
                 activeWorld = WorldId.HOME,
-                remainingSeconds = if (state.settings.sessionLimitMinutes > 0) {
-                    state.settings.sessionLimitMinutes * 60
-                } else {
-                    null
-                },
+                isWoundDown = false,
             )
         }
     }
@@ -132,7 +240,6 @@ class TinySproutViewModel(application: Application) : AndroidViewModel(applicati
             prev.copy(
                 tapsByWorld = updatedTaps,
                 discoveredWords = updatedWords,
-                lastPlayedAt = System.currentTimeMillis().toString(),
             )
         }
     }
@@ -144,7 +251,6 @@ class TinySproutViewModel(application: Application) : AndroidViewModel(applicati
             prev.copy(
                 tapsByWorld = updatedTaps,
                 discoveredLetters = prev.discoveredLetters + letter,
-                lastPlayedAt = System.currentTimeMillis().toString(),
             )
         }
     }
@@ -156,7 +262,6 @@ class TinySproutViewModel(application: Application) : AndroidViewModel(applicati
             prev.copy(
                 tapsByWorld = updatedTaps,
                 highestCount = maxOf(prev.highestCount, value),
-                lastPlayedAt = System.currentTimeMillis().toString(),
             )
         }
     }
@@ -168,7 +273,6 @@ class TinySproutViewModel(application: Application) : AndroidViewModel(applicati
             prev.copy(
                 tapsByWorld = updatedTaps,
                 peekaboosFound = prev.peekaboosFound + 1,
-                lastPlayedAt = System.currentTimeMillis().toString(),
             )
         }
     }
@@ -180,7 +284,6 @@ class TinySproutViewModel(application: Application) : AndroidViewModel(applicati
             prev.copy(
                 tapsByWorld = updatedTaps,
                 matchesCompleted = prev.matchesCompleted + 1,
-                lastPlayedAt = System.currentTimeMillis().toString(),
             )
         }
     }

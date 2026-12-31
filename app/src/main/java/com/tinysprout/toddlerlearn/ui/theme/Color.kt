@@ -5,9 +5,8 @@ import androidx.compose.ui.graphics.Color
 val CreamBackground = Color(0xFFFAF7F2)
 val WarmWhiteCard = Color(0xFFFFFDF9)
 val SoftStonePill = Color(0xFFEFEAE2)
-val SoftStoneHover = Color(0xFFE4DDD1)
 val SoftTrayBg = Color(0xFFF7F3EC)
-val IntroStageBg = Color(0xFFFBF6EE)
+val IntroVideoBg = Color(0xFFF8F3E7)
 
 val LinenBorder = Color(0xFFE6DFD3)
 val LinenBorderSubtle = Color(0xFFEAE2D6)
@@ -19,7 +18,6 @@ val SageSeenBorder = Color(0xFFC9D7CE)
 val WarmNudgeBorder = Color(0xFFD49A3A)
 
 val SagePrimary = Color(0xFF3F6E5B)
-val SagePrimaryPressed = Color(0xFF355E4D)
 val SageTintLight = Color(0xFFD8E5DC)
 val SageInkDark = Color(0xFF1E3A2F)
 

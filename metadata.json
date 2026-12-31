@@ -1,6 +1,6 @@
 {
-  "name": "TinySprout",
-  "description": "A calm, ad-free early learning app for 2-year-olds with a parent-gated Google Play launch hub.",
+  "name": "Seedopy - For Toddlers",
+  "description": "A calm, ad-free, offline early learning app for toddlers aged 2–3 years.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
