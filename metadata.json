@@ -1,6 +1,6 @@
 {
   "name": "Seedopy - For Toddlers",
-  "description": "A calm, ad-free, offline early learning app for toddlers aged 2–3 years.",
+  "description": "A calm, ad-free, offline early learning app for toddlers aged 1.5–3 years.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -1,6 +1,6 @@
 # Seedopy — Native Android App
 
-Seedopy is a calm, ad-free, 100% offline early learning Android app built with Kotlin and Jetpack Compose for toddlers aged 2–3 years.
+Seedopy is a calm, ad-free, 100% offline early learning Android app built with Kotlin and Jetpack Compose for toddlers aged 1.5–3 years.
 
 ## Features
 

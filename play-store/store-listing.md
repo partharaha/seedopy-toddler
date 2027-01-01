@@ -11,13 +11,13 @@
 
 ## Store Listing Copy
 - **Title (22/30 chars):** `Seedopy - For Toddlers`
-- **Short Description (68/80 chars):** `Calm, ad-free A–Z, counting, words & peekaboo for toddlers aged 2–3.`
+- **Short Description (70/80 chars):** `Calm, ad-free A–Z, counting, words & peekaboo for toddlers aged 1.5–3.`
 - **Category:** Education (Families / Designed for Ages Under 5)
 - **Privacy Policy:** Included locally at `/privacy.html` (host publicly over HTTPS and paste the public URL in Google Play Console).
 - **Support / Privacy Contact:** `end-user@seedopy.com`
 
 ## Full Description
-Seedopy - For Toddlers is a calm, ad-free early learning app thoughtfully designed for toddlers aged 2 to 3.
+Seedopy - For Toddlers is a calm, ad-free early learning app thoughtfully designed for toddlers aged 1.5 to 3.
 
 Built like a gentle wooden picture book with soft cream colors, large touch targets, and friendly spoken words—without loud sounds, ads, popups, or third-party trackers:
 

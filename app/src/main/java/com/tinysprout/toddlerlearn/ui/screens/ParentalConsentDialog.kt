@@ -41,7 +41,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -65,8 +64,8 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.CustomCredential
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import androidx.credentials.exceptions.GetCredentialException
 import androidx.credentials.exceptions.NoCredentialException
-import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GetSignInWithGoogleOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential.Companion.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL
@@ -98,55 +97,6 @@ private tailrec fun Context?.findActivity(): Activity? = when (this) {
     else -> null
 }
 
-private fun attemptAutoSignIn(
-    context: Context,
-    credentialManager: CredentialManager,
-    onAuthSuccess: () -> Unit,
-    onUnauthenticated: () -> Unit,
-    scope: CoroutineScope,
-) {
-    if (FirebaseAuth.getInstance().currentUser != null) {
-        onAuthSuccess()
-        return
-    }
-    val activity = context.findActivity() ?: run {
-        onUnauthenticated()
-        return
-    }
-    val clientId = try {
-        context.getString(R.string.default_web_client_id)
-    } catch (_: Exception) {
-        onUnauthenticated()
-        return
-    }
-    val googleIdOption = GetGoogleIdOption.Builder()
-        .setFilterByAuthorizedAccounts(true)
-        .setServerClientId(clientId)
-        .setAutoSelectEnabled(true)
-        .build()
-    val request = GetCredentialRequest.Builder()
-        .addCredentialOption(googleIdOption)
-        .build()
-    scope.launch {
-        try {
-            val credential = credentialManager.getCredential(activity, request).credential
-            if (credential is CustomCredential && credential.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
-                val token = GoogleIdTokenCredential.createFrom(credential.data).idToken
-                FirebaseAuth.getInstance().signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
-                onAuthSuccess()
-            } else {
-                onUnauthenticated()
-            }
-        } catch (_: NoCredentialException) {
-            onUnauthenticated()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            onUnauthenticated()
-        }
-    }
-}
-
 private fun onGoogleSignInClicked(
     context: Context,
     credentialManager: CredentialManager,
@@ -174,8 +124,15 @@ private fun onGoogleSignInClicked(
             val credential = credentialManager.getCredential(activity, request).credential
             if (credential is CustomCredential && credential.type == TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
                 val token = GoogleIdTokenCredential.createFrom(credential.data).idToken
-                FirebaseAuth.getInstance().signInWithCredential(GoogleAuthProvider.getCredential(token, null)).await()
-                onAuthSuccess()
+                val authResult = FirebaseAuth.getInstance()
+                    .signInWithCredential(GoogleAuthProvider.getCredential(token, null))
+                    .await()
+                val signedInEmail = authResult.user?.email?.trim().orEmpty()
+                if (signedInEmail.isBlank()) {
+                    onAuthError(context.getString(R.string.consent_error_missing_email))
+                } else {
+                    onAuthSuccess()
+                }
             } else {
                 onAuthError("Unexpected credential type received.")
             }
@@ -183,8 +140,21 @@ private fun onGoogleSignInClicked(
             Log.w("Auth", "No Google account available for sign-in: ${e.message}", e)
             onAuthError("No Google account found on this device. Please add one in Settings and try again.")
         } catch (e: GetCredentialCancellationException) {
-            Log.w("Auth", "Google Sign-In flow cancelled or dismissed: ${e.message}", e)
-            onAuthCancelled()
+            val msg = e.message.orEmpty()
+            Log.w("Auth", "Google Sign-In flow cancelled or dismissed: $msg", e)
+            if (msg.contains("28444") || msg.contains("Developer console", ignoreCase = true) || msg.contains("reauth failed", ignoreCase = true)) {
+                onAuthError("Google Sign-In isn't authorized for this app build yet. Verify SHA-1 and SHA-256 fingerprints in Firebase Console for com.seedopy.toddlers.")
+            } else {
+                onAuthCancelled()
+            }
+        } catch (e: GetCredentialException) {
+            val msg = e.errorMessage?.toString().orEmpty().ifBlank { e.message.orEmpty() }
+            Log.e("Auth", "Google Sign-In credential error (${e.type}): $msg", e)
+            if (msg.contains("28444") || msg.contains("10") || msg.contains("Developer console", ignoreCase = true) || msg.contains("DEVELOPER_ERROR", ignoreCase = true)) {
+                onAuthError("Google Sign-In isn't authorized for this app build yet. Add this build's SHA-1 and SHA-256 fingerprints in Firebase Console under com.seedopy.toddlers.")
+            } else {
+                onAuthError(msg.ifBlank { "Sign-in failed. Please try again." })
+            }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -243,16 +213,6 @@ fun ParentalConsentContent(
         val auth = FirebaseAuth.getInstance()
         auth.addAuthStateListener(listener)
         onDispose { auth.removeAuthStateListener(listener) }
-    }
-
-    LaunchedEffect(Unit) {
-        attemptAutoSignIn(
-            context = context,
-            credentialManager = credentialManager,
-            onAuthSuccess = { currentUser = FirebaseAuth.getInstance().currentUser },
-            onUnauthenticated = { },
-            scope = scope,
-        )
     }
 
     val verifiedEmail = currentUser?.email?.trim().orEmpty()

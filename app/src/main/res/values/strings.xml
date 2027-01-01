@@ -28,8 +28,8 @@
 
     <string name="intro_skip">Skip</string>
 
-    <string name="age_check_title">Is your toddler aged 2–3?</string>
-    <string name="age_check_body">Seedopy is crafted especially for toddlers aged 2 to 3 years.</string>
+    <string name="age_check_title">Is your toddler aged 1.5–3?</string>
+    <string name="age_check_body">Seedopy is crafted especially for toddlers aged 1.5 to 3 years.</string>
     <string name="age_check_yes">Yes</string>
     <string name="age_check_no">No</string>
 
@@ -100,7 +100,7 @@
     <string name="consent_signed_in_as">Signed in as %1$s</string>
     <string name="consent_change_account">Change</string>
     <string name="consent_check_guardian">I am the parent or legal guardian (18+) giving permission for my child to use Seedopy.</string>
-    <string name="consent_check_supervision">I will actively supervise play and follow healthy screen-time limits for ages 2–3 (short, co-viewed sessions per WHO/AAP guidance).</string>
+    <string name="consent_check_supervision">I will actively supervise play and follow healthy screen-time limits for ages 1.5–3 (short, co-viewed sessions per WHO/AAP guidance).</string>
     <string name="consent_agree_button">I Agree &amp; Continue</string>
     <string name="consent_disagree_exit_button">Disagree &amp; Exit</string>
     <string name="consent_error_sign_in_first">Please sign in with your Google account to verify parental consent.</string>
