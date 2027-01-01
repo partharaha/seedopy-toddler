@@ -6,4 +6,6 @@ coverage/
 *.log
 *-debug.log
 .env*
+*.keystore
+*.jks
 !.env.example
